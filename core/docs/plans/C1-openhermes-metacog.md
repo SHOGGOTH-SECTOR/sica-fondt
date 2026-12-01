@@ -10,7 +10,7 @@ organ-systems cognition. C1 defines how a turn flows from Hermes through the cyc
 First implemented path: admitted Discord and webhook gateway text from Nous Research Hermes Agent
 passes through D1 content screening to an E3 checkpoint. See the
 [adapter, scope, and integration test](../../../integrations/hermes/README.md).
-The cognitive cycle and Level1 handoff remain design work.
+For a Discord turn with empty model history, the optional sica-recall plugin supplies screened E3 context before inference. The full cognitive cycle and Level1 handoff remain design work.
 
 ## 3. Language & location
 Nous Research Hermes Agent (external harness) ↔ Ada/SPARK bridge. The historical MCP server and Hermes_Protocol sources are absent from main.

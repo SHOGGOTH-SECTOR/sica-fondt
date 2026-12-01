@@ -48,8 +48,8 @@ hooks:
 This hook observes admitted gateway traffic. Hermes continues its own turn
 when the checkpoint fails. The one-shot Ada process uses D1's content check.
 A persistent inbound rate guard, screening the entire inference path,
-outbound replies, and restoring E3 context into cognition require further
-integration. The adapter does not enable tools or start a gateway.
+and outbound replies require further integration. The optional Discord
+recall plugin below uses the same D1 screen for remembered text. The adapter does not enable tools or start a gateway.
 
 ## Inbound webhooks
 
@@ -128,3 +128,60 @@ SICA hook strips both values and the credential-directory variable from its Ada
 and Tcl child processes. To rotate a key, update the provider, repeat the masked
 store command and restart the service. Keep active credential files, runtime
 databases, and Hermes profile configuration outside the checkout.
+
+## Resume a Discord conversation
+
+The optional `sica-recall` plugin returns E3 memory to the user-message context
+of a Discord gateway turn when Hermes reports an empty prior conversation
+history. This supports a new Hermes session returning to a familiar room. The
+checkpoint hook above must have admitted the current message. Webhook rooms
+currently support checkpointing only.
+
+Rebuild `screen_hermes_text` with the command above. From the SICA checkout,
+link the plugin into the operator's Hermes profile and enable it:
+
+```sh
+mkdir -p "${HERMES_HOME:-$HOME/.hermes}/plugins"
+ln -s "$PWD/integrations/hermes/sica-recall" "${HERMES_HOME:-$HOME/.hermes}/plugins/sica-recall"
+hermes plugins enable sica-recall
+```
+
+Merge these settings into that profile's configuration, using the same
+database and Ada binary configured for the admission hook:
+
+```yaml
+plugins:
+  entries:
+    sica-recall:
+      settings:
+        database: /private/path/context.sqlite
+        screen: /path/to/sica/build/hermes/screen_hermes_text
+```
+
+The plugin reads the gateway's task-local platform, session, guild or DM,
+thread/chat, actor and delivery ID. The reader opens SQLite read-only and
+requires that exact actor and delivery at the current room revision. When
+delivery or route information is missing, the turn has a parent session,
+the gateway has already admitted a newer message, or the read or screen fails,
+Hermes receives no E3 context. Existing Hermes conversation history takes
+precedence on warm turns.
+
+The reader considers eight active items (unfinished work first) and eight
+earlier exchanges (newest first for selection, chronological for presentation).
+Each item includes the attributed reading and its supporting exchange. Complete
+records share a 4096-byte UTF-8 budget with the header and an omission notice.
+The Ada executable screens the final bytes under the Memory_Recall tag before
+Hermes sees them. The current inbound exchange already travels on the ordinary
+turn path. The plugin performs no database writes.
+
+Run the cold-turn fixture with the same upstream environment used for admission:
+
+```sh
+PYTHONPATH=/path/to/hermes-agent /path/to/hermes-venv/bin/python \
+  integrations/hermes/test_recall.py "$PWD/build/hermes/screen_hermes_text"
+```
+
+The fixture installs the plugin in a temporary profile, seeds attributed room
+history, binds a gateway turn, and exercises the upstream pre-inference context
+collector. It checks old evidence, delayed turns, wrong actors and rooms,
+packet size, missing bindings and D1 rejection without calling a model.

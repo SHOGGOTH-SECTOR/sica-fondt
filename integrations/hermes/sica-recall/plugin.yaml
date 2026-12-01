@@ -1,0 +1,8 @@
+name: sica-recall
+version: "0.1.0"
+description: Restore screened E3 context on the first turn of a Discord conversation history.
+provides_hooks:
+  - pre_llm_call
+config_schema:
+  database: {type: str, required: true, description: Absolute path to the E3 checkpoint database}
+  screen: {type: str, required: true, description: Absolute path to the compiled SICA D1 text screen}

@@ -14,6 +14,7 @@ docs:
 
   routing:                          # which doc for which task
     high_level_overview: [README.md]
+    hermes_discord_recall: integrations/hermes/sica-recall/
     hermes_gateway_admission: integrations/hermes/README.md
     conversation_resumption: [core/docs/plans/E3-rag-family.md, core/src/rag/conversation.tcl]
     architecture: [docs/bus-topology.md, docs/gen03_state_of_architecture.md]

@@ -90,9 +90,10 @@ proc conversation::recall {db roomScope id} {
     return $result
 }
 
-proc conversation::resume {db roomScope {recentCount 8}} {
+proc conversation::resume {db roomScope {recentCount 8} {itemLimit -1}} {
     set scope [room $roomScope]
     if {![string is integer -strict $recentCount] || $recentCount < 0} {error "invalid recent count"}
+    if {![string is integer -strict $itemLimit] || $itemLimit < -1} {error "invalid item limit"}
     $db transaction {
         set rev [revision $db $scope]
         set recent {}
@@ -102,7 +103,8 @@ proc conversation::resume {db roomScope {recentCount 8}} {
         }
         set items {}
         $db eval {SELECT kind,name,basis,attribution,source,reading,recorded_in FROM conversation_item
-                  WHERE scope=$scope ORDER BY kind,name} {
+                  WHERE scope=$scope ORDER BY CASE WHEN $itemLimit >= 0 AND kind='unfinished' THEN 0 ELSE 1 END,
+                  kind,name LIMIT $itemLimit} {
             lappend items [dict create kind $kind name $name basis $basis attribution $attribution \
                 recorded_in $recorded_in evidence [recall $db $scope $source] reading $reading]
         }
