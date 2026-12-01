@@ -39,3 +39,46 @@ Cross-store exact-key round-trip (and a test that it does NOT do nearest-match);
 
 ## 10. Open items
 - Backings (C1). Vector store choice (copyleft-first). Provenance tag format (shared with D1/E1/E2).
+
+## Conversation resumption — executable reference
+
+The host resumes a conversation by its platform-qualified server and channel/thread
+IDs. In C1 the uid identifies the participant within that room. Two speakers in
+one thread share its history. DMs need their own conversation ID. The caller
+supplies the authorized scope for each operation. Room membership and the right
+to recall or disclose room contents are decisions for the host and D1.
+
+An admitted exchange has a stable delivery ID, speaker, original provenance,
+and text. At the same commit the caller can revise named context items
+(participant roles, situation, understanding, unfinished business, relational
+context, or interpretation of a spread). Each item records who supplied the
+reading, whether it is reported or inferred, which exchange supports it, and
+which exchange recorded the reading.
+A corrected reading replaces the active one. Resolving an item removes it
+from the active set. The supporting exchanges remain retrievable by exact ID.
+A model's inference carries its own attribution even when its evidence is an
+external speaker's words. Only put material intended for conversation memory
+in a checkpoint. Private deliberation belongs to the private scratchpad.
+
+On return, read one consistent revision containing the latest exchanges in
+order and all active items with their supporting exchanges. A relevant promise
+can thus resurface after the original exchange has left the recent window.
+Related material from vector retrieval can be added within the same room.
+B3 separately restores the spread by exact room key. E2 cross-room relationship
+memory, vector selection, host authorization and B3 remain open integrations.
+
+The reference is a Tcl module using SQLite. Source
+`core/src/rag/conversation.tcl`, open a database with the Tcl sqlite3 binding
+and call `conversation::init db`. Use a two-element scope list (server, room).
+`resume db scope ?recentCount?` returns revision zero for a new room.
+`record db scope expectedRevision exchange changes` takes an exchange dict
+(id, speaker, provenance, text) and a list of item changes. A set change is
+`{set kind key reported|inferred attribution sourceId reading}`. A clear
+change is `{clear kind key}`. Scope, identity, provenance and changes are
+host-supplied after screening. The module is an internal storage contract.
+The runtime path from D1 to this module is open.
+
+A matching replay returns its original revision, even after later edits.
+Conflicting delivery IDs or stale revisions fail before overwriting work.
+One SQLite transaction covers the exchange and every change. See
+`tclsh core/src/rag/tests/conversation.test` for a restart and correction.

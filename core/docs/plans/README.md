@@ -83,7 +83,7 @@ The M-series uses these additional commitments:
 | D3 | Mini-rag / toolschema | Border | STUB | GNU Guile | _wave 1_ |
 | E1 | 3 GnuCOBOL invariant stores | Storage | DESIGN-FIRST | GnuCOBOL | _wave 2_ |
 | E2 | VARIANT stores | Storage | DESIGN-FIRST | TBD | _wave 2_ |
-| E3 | RAG family + cross-store | Storage | DESIGN-FIRST | TBD | _wave 2_ |
+| E3 | Room context and cross-store | Storage | Conversation resumption reference tested separately | Tcl/SQLite | [E3](E3-rag-family.md) |
 | F1 | MoRAG (BERT+LoRA) | Periphery | DESIGN-FIRST | TBD | _wave 2_ |
 | F2 | SAE monitor | Periphery | DESIGN-FIRST | TBD | _wave 2_ |
 | F3 | Subagents framework | Periphery | DESIGN-FIRST | TBD | _wave 2_ |

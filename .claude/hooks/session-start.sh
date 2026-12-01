@@ -19,6 +19,10 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 
 pkgs=()
+command -v tclsh >/dev/null 2>&1 || pkgs+=(tcl)
+if ! dpkg-query -W -f='${Status}' libsqlite3-tcl 2>/dev/null | grep -qx "install ok installed"; then
+  pkgs+=(libsqlite3-tcl)
+fi
 command -v Rscript >/dev/null 2>&1 || pkgs+=(r-base-core)
 command -v octave  >/dev/null 2>&1 || pkgs+=(octave)
 command -v gfortran >/dev/null 2>&1 || pkgs+=(gfortran)

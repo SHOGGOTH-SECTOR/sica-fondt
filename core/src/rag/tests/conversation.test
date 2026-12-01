@@ -1,0 +1,77 @@
+package require tcltest
+namespace import ::tcltest::*
+source [file join [file dirname [info script]] .. conversation.tcl]
+
+proc exchange {id who words {origin External}} {
+    dict create id $id speaker $who provenance $origin text $words
+}
+test interrupted-conversation-1 {recover unfinished work, revise a reading, then resolve it} -setup {
+    set path [makeFile {} context.sqlite]
+    sqlite3 db $path
+    conversation::init db
+    set room {guild thread}
+} -body {
+    set first [exchange m1 Ari {I will check the drawing.}]
+    set promise {{set unfinished drawing reported Ari m1 {Check drawing}}}
+    conversation::record db $room 0 $first $promise
+    conversation::record db $room 1 [exchange m2 Kei {Perhaps Ari means the wiring.} Internal] \
+        {{set understanding subject inferred Kei m1 wiring}}
+    db close
+    sqlite3 db $path
+    conversation::init db
+    set restored [conversation::resume db $room 1]
+    lassign [dict get $restored items] interpretation work
+    set correction [exchange m3 Ari {I meant the cooling drawing. Checked it today.}]
+    conversation::record db $room 2 $correction \
+        {{set understanding subject reported Ari m3 cooling} {clear unfinished drawing}}
+    set replay [conversation::record db $room 0 $first $promise]
+    set current [conversation::resume db $room 2]
+    set corrected [lindex [dict get $current items] 0]
+    list [dict get $restored revision] [dict get [lindex [dict get $restored recent] 0] id] \
+        [dict get $work evidence text] [dict get $interpretation basis] \
+        [dict get $interpretation recorded_in] [dict get $interpretation attribution] [dict get $interpretation evidence speaker] \
+        $replay [dict get $current revision] [llength [dict get $current items]] \
+        [dict get $corrected evidence provenance] [dict get $corrected reading] \
+        [lmap entry [dict get $current recent] {dict get $entry id}] \
+        [dict get [conversation::recall db $room m2] text]
+} -cleanup {
+    db close
+    removeFile context.sqlite
+} -result {2 m2 {I will check the drawing.} inferred m2 Kei Ari 1 3 1 External cooling {m2 m3} {Perhaps Ari means the wiring.}}
+
+test isolation-1 {same participants, message IDs and channel names in different scopes} -body {
+    sqlite3 db :memory:
+    conversation::init db
+    foreach scope {{g a} {g b} {h a}} {
+        conversation::record db $scope 0 [exchange same Ari $scope] {}
+    }
+    conversation::record db {h a} 1 [exchange private Ari hidden] {}
+    set wrong [catch {conversation::record db {g a} 1 [exchange n Ari data] \
+        {{set understanding item inferred Me private secret}}}]
+    list $wrong [conversation::recall db {g a} private] \
+        [dict get [conversation::resume db {g a}] revision] \
+        [lmap scope {{g a} {g b} {h a}} {dict get [conversation::recall db $scope same] text}]
+} -cleanup {db close} -result {1 {} 1 {{g a} {g b} {h a}}}
+
+test consistency-1 {stale reader, conflicting replay and partial write} -setup {
+    set path [makeFile {} context.sqlite]
+    sqlite3 db $path
+    sqlite3 other $path
+    conversation::init db
+    conversation::init other
+} -body {
+    set room {g r}
+    set previous [dict get [conversation::resume other $room] revision]
+    conversation::record db $room 0 [exchange one A hello] {}
+    set stale [catch {conversation::record other $room $previous [exchange two B hi] {}}]
+    set conflict [catch {conversation::record other $room 1 [exchange one B hello] {}}]
+    set partial [catch {conversation::record other $room 1 [exchange two B hi] \
+        {{set situation place reported B two here} {set understanding bad inferred B absent no}}}]
+    set state [conversation::resume db $room 0]
+    list $stale $conflict $partial $state [conversation::recall db $room two]
+} -cleanup {db close; other close; removeFile context.sqlite} \
+    -result {1 1 1 {revision 1 recent {} items {}} {}}
+
+set failed $::tcltest::numTests(Failed)
+cleanupTests
+exit [expr {$failed != 0}]
