@@ -7,7 +7,7 @@ harnessing (persistent memory, skills, tool-call parsing, Atropos RL); the body 
 organ-systems cognition. C1 defines how a turn flows from Hermes through the cycle and back.
 
 ## 2. Status / certainty
-First implemented path: admitted Discord gateway text from Nous Research Hermes Agent
+First implemented path: admitted Discord and webhook gateway text from Nous Research Hermes Agent
 passes through D1 content screening to an E3 checkpoint. See the
 [adapter, scope, and integration test](../../../integrations/hermes/README.md).
 The cognitive cycle and Level1 handoff remain design work.

@@ -1,7 +1,7 @@
 # Internal writer invoked after D1 admits the exact UTF-8 bytes on stdin.
 source [file join [file dirname [info script]] .. .. core src rag conversation.tcl]
-lassign $argv database profile server room speaker id
-set scope [list [list discord $profile $server] $room]
+lassign $argv database platform profile server room speaker id
+set scope [list [list $platform $profile $server] $room]
 fconfigure stdin -translation binary
 set text [encoding convertfrom utf-8 [read stdin]]
 set exchange [dict create id $id speaker $speaker provenance User_Input text $text]
