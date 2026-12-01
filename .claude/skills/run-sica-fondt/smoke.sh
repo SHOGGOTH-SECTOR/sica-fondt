@@ -54,6 +54,13 @@ else
   echo "SKIP: cobc missing"; fail=$((fail+1))
 fi
 
+note "E3 (Tcl/SQLite): conversation resumption"
+if command -v tclsh >/dev/null; then
+  tclsh "$ROOT/core/src/rag/tests/conversation.test" || fail=$((fail+1))
+else
+  echo "SKIP: tclsh missing"; fail=$((fail+1))
+fi
+
 note "RESULT"
 if [ "$fail" = 0 ]; then echo "smoke: ALL GREEN"; else echo "smoke: FAILURES ($fail)"; fi
 exit "$fail"
