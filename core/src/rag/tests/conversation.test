@@ -72,6 +72,21 @@ test consistency-1 {stale reader, conflicting replay and partial write} -setup {
 } -cleanup {db close; other close; removeFile context.sqlite} \
     -result {1 1 1 {revision 1 recent {} items {}} {}}
 
+test unicode-1 {standard UTF-8 and replay of older Tcl SQLite text} -setup {
+    sqlite3 db :memory:
+    conversation::init db
+} -body {
+    set text "二 🐟"
+    set scope {g r}
+    set original [exchange old Ari $text]
+    db eval {INSERT INTO conversation_exchange VALUES($scope,'old',1,'Ari','External',$text,'')}
+    set replay [conversation::record db $scope 0 $original {}]
+    conversation::record db $scope 1 [exchange new Ari $text] {}
+    list $replay [dict get [conversation::recall db $scope old] text] \
+        [dict get [conversation::recall db $scope new] text] \
+        [db onecolumn {SELECT hex(body) FROM conversation_exchange WHERE id='new'}]
+} -cleanup {db close} -result {1 {二 🐟} {二 🐟} E4BA8C20F09F909F}
+
 set failed $::tcltest::numTests(Failed)
 cleanupTests
 exit [expr {$failed != 0}]

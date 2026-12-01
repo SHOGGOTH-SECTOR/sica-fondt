@@ -1,19 +1,20 @@
-# C1 — OpenHermes Agent ↔ Metacognitive Cycling  *(PRIORITY)*
+# C1 — Hermes Agent ↔ Metacognitive Cycling  *(PRIORITY)*
 
 ## 1. Component
-The seam where the **OpenHermes Agent** harness mounts the Gen.03 body and drives the **4+4
+The seam where the **Hermes Agent** harness mounts the Gen.03 body and drives the **4+4
 metacognitive inference cycle**. This is the integration spine: Hermes brings model-agnostic
 harnessing (persistent memory, skills, tool-call parsing, Atropos RL); the body brings the
 organ-systems cognition. C1 defines how a turn flows from Hermes through the cycle and back.
 
 ## 2. Status / certainty
-DESIGN-FIRST. Entry mechanism C4 (the MCP bridge exists, `mafiabot.adb` + `hermes_protocol`);
-the Hermes-side wiring and Level1 handoff are C1/C2.
+First implemented path: admitted Discord and webhook gateway text from Nous Research Hermes Agent
+passes through D1 content screening to an E3 checkpoint. See the
+[adapter, scope, and integration test](../../../integrations/hermes/README.md).
+The cognitive cycle and Level1 handoff remain design work.
 
 ## 3. Language & location
-OpenHermes (harness, external) ↔ Ada/SPARK bridge. Existing: `mafiabot_core/src/mafiabot.adb`
-(MCP stdio server), `mafiabot_core/src/protocol/hermes_protocol.{ads,adb}` (JSON-RPC).
-New Hermes-side config/glue location TBD (Hermes `mcp_servers` entry + skill manifest).
+Nous Research Hermes Agent (external harness) ↔ Ada/SPARK bridge. The historical MCP server and Hermes_Protocol sources are absent from main.
+The gateway adapter lives in `integrations/hermes`. A future cognitive-cycle MCP server still needs an implementation.
 
 ## 4. Does / does-not
 - **Does:** mount the body as a Hermes tool/MCP server; carry one user turn into the cycle
@@ -24,7 +25,7 @@ New Hermes-side config/glue location TBD (Hermes `mcp_servers` entry + skill man
 
 ## 5. Interface contract
 - **Hermes → body (per turn):** `{ input:str, uid:str, channel:str, server:str }` over JSON-RPC
-  `tools/call` (already parsed by `Hermes_Protocol.Extract_Field`). Plus standard MCP
+  `tools/call` (proposed MCP interface). Plus standard MCP
   `initialize` / `tools/list`.
 - **body → Hermes:** `tools/call` result `{ content:str }` on success, JSON-RPC error otherwise
   (`Make_Tool_Result_Response` / `Make_Error_Response`).
@@ -38,7 +39,7 @@ New Hermes-side config/glue location TBD (Hermes `mcp_servers` entry + skill man
 - Drive-Box A1, Tarot B1/B2/B3, MoRAG F1, mini-rag D3 — *stub:* each returns a canned block; C1
   only needs them present at their contract, not real.
 - Hermes itself — *stub:* a local JSON-RPC driver script feeding `initialize`/`tools/list`/`tools/call`
-  on stdin (the existing `mafiabot.adb` loop already speaks this).
+  on stdin (proposed transport test).
 
 ## 7. Invariants / laws
 - **L1 (C4):** every turn is scoped to its `(uid,channel,server)` session key — no cross-room bleed.
@@ -50,7 +51,7 @@ New Hermes-side config/glue location TBD (Hermes `mcp_servers` entry + skill man
 ## 8. Build steps
 1. Write the laws + the turn-sequence as a doc-level contract (this file) → encode L1/L3 as tests
    on the bridge (session-key isolation; pass-count vs Energy).
-2. Stand up the Hermes `mcp_servers` entry pointing at the `mafiabot` stdio binary; verify
+2. Implement the proposed body stdio server and configure its Hermes `mcp_servers` entry; verify
    `initialize`/`tools/list`/`tools/call` round-trip with the C3-stub.
 3. Wire Energy-gated compute: Drive-Box snapshot (A1) supplies E; C1 chooses how many of the
    4+4 passes run. Fit the gating thresholds invariants-first (no asserted cutoffs).

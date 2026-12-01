@@ -1,3 +1,9 @@
 
 # Pony build output (ichor)
 build/
+
+# Local Hermes profile, environment files and operator credential material
+.env
+.env.*
+.hermes/
+*.cred
