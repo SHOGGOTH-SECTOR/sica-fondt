@@ -76,7 +76,8 @@ and call `conversation::init db`. Use a two-element scope list (server, room).
 `{set kind key reported|inferred attribution sourceId reading}`. A clear
 change is `{clear kind key}`. Scope, identity, provenance and changes are
 host-supplied after screening. The module is an internal storage contract.
-The runtime path from D1 to this module is open.
+The [Hermes adapter](../../../integrations/hermes/README.md) checkpoints admitted
+Discord text with D1 content screening. Restoring memory into a model turn remains open.
 
 A matching replay returns its original revision, even after later edits.
 Conflicting delivery IDs or stale revisions fail before overwriting work.

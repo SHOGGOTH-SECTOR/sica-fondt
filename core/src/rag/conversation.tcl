@@ -35,12 +35,15 @@ proc conversation::record {db roomScope expected exchange changes} {
         set $field [dict get $exchange $field]
     }
     if {$id eq "" || $speaker eq "" || $provenance eq ""} {error "missing exchange identity"}
+    # Tcl 8.6 uses modified UTF-8 internally. Bind standard UTF-8 bytes
+    # explicitly so other SQLite clients can read supplementary characters.
+    set utf8 [encoding convertto utf-8 $text]
     set normalized {}
     foreach change $changes {lappend normalized [list {*}$change]}
     $db transaction immediate {
         set replay [$db onecolumn {SELECT revision FROM conversation_exchange
             WHERE scope=$scope AND id=$id AND speaker=$speaker AND provenance=$provenance
-            AND body=$text AND changes=$normalized}]
+            AND (body=CAST(@utf8 AS TEXT) OR body=$text) AND changes=$normalized}]
         if {$replay ne ""} {
             set rev $replay
         } else {
@@ -51,7 +54,7 @@ proc conversation::record {db roomScope expected exchange changes} {
             if {$rev ne $expected} {error "stale conversation revision"}
             incr rev
             $db eval {INSERT INTO conversation_exchange(scope,id,revision,speaker,provenance,body,changes)
-                VALUES ($scope,$id,$rev,$speaker,$provenance,$text,$normalized)}
+                VALUES ($scope,$id,$rev,$speaker,$provenance,CAST(@utf8 AS TEXT),$normalized)}
             foreach change $normalized {applyChange $db $scope $id $change}
         }
     }
@@ -80,9 +83,9 @@ proc conversation::applyChange {db scope id change} {
 proc conversation::recall {db roomScope id} {
     set scope [room $roomScope]
     set result {}
-    $db eval {SELECT id,revision,speaker,provenance,body FROM conversation_exchange
+    $db eval {SELECT id,revision,speaker,provenance,CAST(body AS BLOB) AS bytes FROM conversation_exchange
               WHERE scope=$scope AND id=$id} {
-        set result [dict create id $id revision $revision speaker $speaker provenance $provenance text $body]
+        set result [dict create id $id revision $revision speaker $speaker provenance $provenance text [encoding convertfrom utf-8 $bytes]]
     }
     return $result
 }
