@@ -12,6 +12,17 @@ procedure Screen_Hermes_Text with SPARK_Mode => Off is
    Status : Operation_Status;
 begin
    Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   case Ada.Command_Line.Argument_Count is
+      when 0 =>
+         Msg.Provenance := User_Input;
+      when 1 =>
+         if Ada.Command_Line.Argument (1) /= "--recall" then
+            return;
+         end if;
+         Msg.Provenance := Memory_Recall;
+      when others =>
+         return;
+   end case;
    while Used < Input'Length loop
       Count := GNAT.OS_Lib.Read
         (GNAT.OS_Lib.Standin, Input (Used + 1)'Address, Input'Length - Used);
@@ -24,7 +35,6 @@ begin
    if Used = 0 or else Used > Max_Text_Length then
       return;
    end if;
-   Msg.Provenance := User_Input;
    Msg.Payload.Length := Used;
    Msg.Payload.Data (1 .. Used) := Input (1 .. Used);
    Check_Message (Msg, Status);

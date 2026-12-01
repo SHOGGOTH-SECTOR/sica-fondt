@@ -77,9 +77,24 @@ and call `conversation::init db`. Use a two-element scope list (server, room).
 change is `{clear kind key}`. Scope, identity, provenance and changes are
 host-supplied after screening. The module is an internal storage contract.
 The [Hermes adapter](../../../integrations/hermes/README.md) checkpoints admitted
-Discord and webhook text with D1 content screening. Restoring memory into a model turn remains open.
+Discord and webhook text with D1 content screening. The opt-in Discord recall plugin below restores memory on cold turns.
 
 A matching replay returns its original revision, even after later edits.
 Conflicting delivery IDs or stale revisions fail before overwriting work.
 One SQLite transaction covers the exchange and every change. See
 `tclsh core/src/rag/tests/conversation.test` for a restart and correction.
+
+### Restoring a cold Discord turn
+
+The implemented read-side integration targets a Discord gateway turn that Hermes marks
+as the first turn of its current conversation history. The room may already
+contain earlier E3 exchanges. Use the gateway's task-local route, current
+delivery ID and actor to identify the admitted checkpoint. Read only on a match
+at the current room revision. A queued newer delivery can change active items,
+so a superseded turn omits recall. An unbound or delegated turn also omits it.
+
+Return attributed active items and recent prior exchanges as remembered data.
+The current exchange is already present in the prompt. Screen the entire
+serialized addition through D1 before returning it on the Hermes user-context
+channel. The delivery's original provenance stays with its evidence. Failure
+to recover or screen context leaves this optional addition empty.
