@@ -9,7 +9,7 @@
 
 ### Skills to Know About
 - /update-config — configure the Claude Code harness via settings.json (permissions, env vars, hooks). The team's most-used command; reach for it for any "from now on when X…" automation.
-- /session-start-hook — set up a SessionStart hook so the repo's toolchains/tests are ready in every web session. This repo uses one to install ponyc/Alire/GnuCOBOL.
+- /session-start-hook — configure toolchain installation for remote web sessions.
 - /deep-research — fan-out, fact-checked, cited research reports when you need to investigate a topic in depth.
 - /fewer-permission-prompts — scan transcripts and add a read-only allowlist to `.claude/settings.json` to cut down on permission prompts.
 - /compact — free up context by summarizing the conversation so far on a long session.
@@ -20,10 +20,17 @@
 - **Design before code.** This is a design-first repo — the architecture docs are
   the source of truth and the code follows them. When something feels ambiguous,
   the answer is usually already written down; sync the design first (`/design-sync`).
-- **The container is ephemeral; toolchains are reinstalled every session.** A
-  SessionStart hook (`.claude/hooks/install-toolchains.sh`) installs ponyc (via
-  ponyup), Alire/GNAT, and GnuCOBOL on each session. If a build can't find
-  `ponyc`, it's a `PATH` thing: `export PATH=/root/.local/share/ponyup/bin:$PATH`.
+- **Build the E1 invariant vault.** In remote web sessions,
+  `.claude/hooks/session-start.sh` installs `gnucobol3` when `cobc` is missing.
+  On Debian, install it manually with `sudo apt-get install gnucobol3`.
+  From the repository root, run the following commands. The executable prints
+  Invariant 0, Invariant 01, and structural invariants S1 through S3.
+
+  ```sh
+  build_dir=$(mktemp -d)
+  cobc -x -free -o "$build_dir/invariant-laws" core/src/trust/invariants-architecture.cobol &&
+    "$build_dir/invariant-laws"
+  ```
 - **All external traffic crosses the Ada border (D1) first.** That's the S1
   structural invariant — never route around it, and **never reclassify a
   message's provenance** (S2). The Ichor bus rejects unscreened external payloads
