@@ -1,17 +1,27 @@
 --  SPARK trust boundary — defense model §8.2 from the Gen.03 spec.
 --  Full SPARK proofs throughout; No_Exceptions enforced.
-with Mafiabot_Types; use Mafiabot_Types;
 with System;
 
 package Trust_Boundary
   with SPARK_Mode => On
 is
 
+   --  Transport types used by the border. The external adapter assigns
+   --  User_Input itself; its wire format has no provenance field.
+   type Provenance_Tag is (User_Input, System_Internal, LLM_Output,
+                           Tool_Result, Memory_Recall, Config_Static);
+   type Operation_Status is (OK, Error_Blocked, Error_Trust_Violation);
+   Max_Text_Length : constant := 4096;
+   type Bounded_Text is record
+      Data   : String (1 .. Max_Text_Length) := (others => ' ');
+      Length : Natural range 0 .. Max_Text_Length := 0;
+   end record;
+
    --  A message crossing the border (D1). Ada does not route by organ -- that
    --  is Ichor's job -- so this carries only the source/trust tag the gate
    --  screens by, plus the (pre-digested) payload to scan.
    type Border_Message is record
-      Provenance : Provenance_Tag := System_Internal;
+      Provenance : Provenance_Tag := User_Input;
       Payload    : Bounded_Text;
    end record;
 
